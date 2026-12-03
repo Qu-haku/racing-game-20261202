@@ -291,6 +291,30 @@ function hud(ctx,game) {
     box(ctx,x,360,24,61,DARK);
     text(ctx,game.threat<0 ? '‹' : '›',x+12,398,32,GOLD,'bold','monospace','center');
   }
+  panel(ctx,1020,348,200,204);
+  text(ctx,'STANDINGS',1034,376,16,MUTED,'bold','monospace');
+  const standings=[...game.cars].sort((a,b)=>a.rank-b.rank);
+  const leader=standings[0];
+  for (let i=0;i<standings.length;i++) {
+    const car=standings[i];
+    const y=384+i*21;
+    const you=car===game.player;
+    if (you) {
+      box(ctx,1020,y,200,19,'#32413b');
+      box(ctx,1020,y,4,19,GOLD);
+    }
+    let gap='—';
+    if (car!==leader && game.time>0) {
+      const seconds=leader.finish>0 && car.finish>0
+        ? car.finish-leader.finish
+        : (leader.s-car.s)/game.track.scale/Math.max(6,Math.abs(car.speed)/3.6);
+      gap='+'+(Number.isFinite(seconds) ? Math.max(0,seconds) : 0).toFixed(3);
+    }
+    text(ctx,String(car.rank),1034,y+15,15,you ? GOLD : PAPER,'bold','monospace');
+    box(ctx,1058,y+4,12,11,car.profile.color);
+    text(ctx,car.profile.name.toUpperCase(),1078,y+15,15,you ? GOLD : PAPER,'bold','monospace');
+    text(ctx,gap,1210,y+15,15,PAPER,'bold','monospace','right');
+  }
 }
 
 function countdown(ctx,label) {
