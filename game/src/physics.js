@@ -21,7 +21,8 @@ export function turnAt(track,s,distance=42) {
 export function createCar(profile,id,s,lane,track) {
   const car = { profile,id,s,lane,x:0,y:0,prevX:0,prevY:0,angle:0,speed:0,
     lateral:0,yaw:0,charge:0,boost:0,drift:false,dust:false,flash:0,
-    lap:0,lapStart:0,started:false,best:Infinity,finish:0,overtakes:0,cooldown:0 };
+    lap:0,lapStart:0,started:false,best:Infinity,finish:0,overtakes:0,cooldown:0,
+    splits:[],boosts:0,prevBoost:0,driftTime:0,topSpeed:0,lapRanks:[] };
   placeCar(car,track);
   car.prevX = car.x;
   car.prevY = car.y;
@@ -66,9 +67,16 @@ export function updateTiming(car,track,time) {
     car.started=true;
     car.lapStart=time;
   }
+  if (car.boost>0 && !(car.prevBoost>0)) car.boosts++;
+  car.prevBoost=car.boost;
+  if (car.drift) car.driftTime+=STEP;
+  const sp=Math.abs(car.speed);
+  if (sp>car.topSpeed) car.topSpeed=sp;
   const lap = Math.floor(car.s/track.length);
   if (lap <= car.lap) return;
-  car.best = Math.min(car.best,time-car.lapStart);
+  const lapTime=time-car.lapStart;
+  car.splits.push(lapTime);
+  car.best = Math.min(car.best,lapTime);
   car.lapStart = time;
   car.lap = lap;
   if (lap >= LAPS) car.finish = time;

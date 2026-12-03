@@ -352,6 +352,7 @@ function advance(exhibition=false) {
     game.effects.step();
   }
   updateRanks(true);
+  if (player.lap>lastLap && player.lap<LAPS) player.lapRanks[player.lap-1]=player.rank;
   if (player.finish) finishRace();
   updateHud();
 }

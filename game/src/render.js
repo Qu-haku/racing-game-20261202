@@ -358,7 +358,6 @@ function results(ctx,game) {
   panel(ctx,278,104,728,612);
   box(ctx,278,104,728,5,RED);
   const championship=game.mode===1;
-  const winner=game.rows[0];
   text(ctx,championship ? 'ROUND '+(game.round+1)+' / 6 COMPLETE' : 'RACE COMPLETE',300,150,25,GOLD,'bold','monospace');
   const headline=game.mode===2 ? 'TIME TRIAL' : game.hud.position+'  FINISH';
   text(ctx,headline,297,213,62,PAPER,'italic bold');
@@ -370,25 +369,46 @@ function results(ctx,game) {
   text(ctx,championship ? 'PTS' : 'PASSES',974,257,18,MUTED,'bold','monospace','right');
   for (let i=0;i<game.rows.length;i++) {
     const c=game.rows[i];
-    const y=268+i*40;
+    const y=268+i*34;
     const you=c===game.player;
-    box(ctx,301,y,683,37,you ? '#32413b' : i%2 ? '#1d2a2d' : '#243134');
-    if (you) box(ctx,301,y,4,37,GOLD);
-    text(ctx,String(i+1),312,y+25,20,you ? GOLD : PAPER,'bold','monospace');
+    box(ctx,301,y,683,31,you ? '#32413b' : i%2 ? '#1d2a2d' : '#243134');
+    if (you) box(ctx,301,y,4,31,GOLD);
+    text(ctx,String(i+1),312,y+22,20,you ? GOLD : PAPER,'bold','monospace');
     box(ctx,360,y+11,16,15,c.profile.color);
-    text(ctx,c.profile.name.toUpperCase()+(you ? ' / YOU' : ''),389,y+25,19,you ? GOLD : PAPER,'bold','monospace');
-    text(ctx,timing(c.finish),647,y+25,21,PAPER,'bold','monospace','right');
-    text(ctx,timing(c.best),803,y+25,21,PAPER,'bold','monospace','right');
-    text(ctx,String(championship ? game.points[c.id] : c.overtakes),974,y+25,20,PAPER,'bold','monospace','right');
+    text(ctx,c.profile.name.toUpperCase()+(you ? ' / YOU' : ''),389,y+22,19,you ? GOLD : PAPER,'bold','monospace');
+    text(ctx,timing(c.finish),647,y+22,21,PAPER,'bold','monospace','right');
+    text(ctx,timing(c.best),803,y+22,21,PAPER,'bold','monospace','right');
+    text(ctx,String(championship ? game.points[c.id] : c.overtakes),974,y+22,20,PAPER,'bold','monospace','right');
   }
+  const player=game.player;
+  const pos=game.rows.indexOf(player)+1;
+  const winnerBest=game.rows[0].best;
+  const pace=Number.isFinite(player.best) && Number.isFinite(winnerBest) && winnerBest>0
+    ? player.best/winnerBest : Infinity;
+  const grade=pos===1 ? 'S'
+    : pos<=3 && pace<=1.04 ? 'A'
+    : pos<=5 && pace<=1.08 ? 'B'
+    : pos<=7 && pace<=1.15 ? 'C' : 'D';
+  let reportStatus;
   if (championship && game.round===5) {
-    const champion=CARS[game.champion].name.toUpperCase();
-    text(ctx,'CHAMPION  '+champion,303,620,22,GOLD,'bold','monospace');
+    reportStatus='CHAMPION '+CARS[game.champion].name.toUpperCase();
   } else if (game.mode===2) {
-    text(ctx,'CIRCUIT RECORD  '+timing(game.record),303,340,20,GOLD,'bold','monospace');
-  } else if (winner) {
-    text(ctx,'WINNER  '+winner.profile.name.toUpperCase(),303,620,20,MUTED,'bold','monospace');
+    reportStatus='CIRCUIT RECORD '+timing(game.record);
+  } else {
+    const progression=[player.grid+1,player.lapRanks[0] ?? pos,player.lapRanks[1] ?? pos,pos];
+    reportStatus='POS '+progression.map(rank=>'P'+rank).join(' > ');
   }
+  box(ctx,301,548,683,1,RULE);
+  text(ctx,'RACE REPORT — '+player.profile.name.toUpperCase()+' / YOU',306,574,17,GOLD,'bold','monospace');
+  text(ctx,reportStatus,880,574,17,GOLD,'bold','monospace','right');
+  text(ctx,'GRADE',978,574,12,MUTED,'bold','monospace','right');
+  text(ctx,grade,978,630,54,GOLD,'italic bold','sans-serif','right');
+  text(ctx,'LAP 1  '+timing(player.splits[0]),306,602,17,PAPER,'bold','monospace');
+  text(ctx,'LAP 2  '+timing(player.splits[1]),520,602,17,PAPER,'bold','monospace');
+  text(ctx,'LAP 3  '+timing(player.splits[2]),700,602,17,PAPER,'bold','monospace');
+  text(ctx,'TOP SPEED  '+Math.round(player.topSpeed)+' KM/H',306,628,17,PAPER,'bold','monospace');
+  text(ctx,'BOOSTS  '+player.boosts,520,628,17,PAPER,'bold','monospace');
+  text(ctx,'DRIFT  '+player.driftTime.toFixed(1)+' S',700,628,17,PAPER,'bold','monospace');
   button(ctx,UI.restart,championship && game.round<5 ? 'ENTER  /  NEXT ROUND' : 'ENTER  /  RACE AGAIN',true);
   button(ctx,UI.menu,'ESC  /  GARAGE');
 }

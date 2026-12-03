@@ -1,6 +1,6 @@
-import { placeCar } from './physics.js';
+import { placeCar, turnAt } from './physics.js';
 import { driveRival } from './ai.js';
-import { STEP } from './config.js';
+import { RIVAL, STEP } from './config.js';
 
 export function configureShot(game,advance) {
   const shot=game.shot;
@@ -57,6 +57,7 @@ export function driveExhibition(car,leader,track,time) {
   driveRival(car,leader,track,time);
   if (car===leader) {
     car.speed+=8*STEP;
+    car.drift=car.speed>104 && Math.abs(turnAt(track,car.s,RIVAL.lookahead))>.54;
     if (car.drift) car.charge=Math.min(1,car.charge+STEP*.45);
     if (car.charge>=1 && !car.drift) {
       car.boost=1.2;
